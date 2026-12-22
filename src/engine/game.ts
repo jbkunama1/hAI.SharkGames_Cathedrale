@@ -1,4 +1,4 @@
-import { GameState, Player, Action, BoardState } from './types';
+import { GameState, Player, Action, BoardState, GamePhase } from './types';
 import { createEmptyBoard, transformShape, getAbsoluteCoordinates } from './board';
 import { createPlayerPieces, CATHEDRAL_DEFINITION } from './pieces';
 
@@ -212,7 +212,7 @@ function processEnclosures(
   darkPieces: any
 ) {
   // Flood fill from outside board to find reachable empty/unclaimed cells
-  const visited = Array.from({ length: 10 }, () => Array(10).false ? Array(10).fill(false) : Array(10).fill(false));
+  const visited = Array.from({ length: 10 }, () => Array(10).fill(false));
   const queue: [number, number][] = [];
 
   // Add all boundary cells that are not owned/blocked
@@ -256,8 +256,6 @@ function processEnclosures(
   }
 
   // Any unvisited cell that is null (or piece/territory not part of wall) could be part of an enclosed region.
-  // Actually, enclosed regions are connected components of cells not reached by visited.
-  // Let's find connected components of unvisited cells (or cells inside closed loops).
   const componentVisited = Array.from({ length: 10 }, () => Array(10).fill(false));
 
   for (let y = 0; y < 10; y++) {
