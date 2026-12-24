@@ -1,22 +1,46 @@
 {
-  "name": "hai-sharkgames-cathedrale",
+  "name": "hai-sharkgames-catredrale",
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "electron:dev": "electron .",
+    "electron:build": "electron-builder"
+  },
+  "build": {
+    "productName": "hAI.SharkGames_Cathedrale",
+    "appId": "hai-sharkgames-catredrale",
+    "files": [
+      "dist/**/*",
+      "electron/**"
+    ],
+    "directories": {
+      "output": "dist-electron"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^9.2.1",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "electron": "30.0.0",
+    "electron-builder": "24.13.3",
     "typescript": "^5.5.3",
     "vite": "^5.3.4",
     "vitest": "^2.0.5"

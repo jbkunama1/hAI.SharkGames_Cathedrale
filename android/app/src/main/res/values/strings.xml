@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">hAI.SharkGames_Cathedrale</string>
+    <string name="title_activity_main">hAI.SharkGames_Cathedrale</string>
+    <string name="package_name">daniehai.app</string>
+    <string name="custom_url_scheme">daniehai.app</string>
+</resources>
