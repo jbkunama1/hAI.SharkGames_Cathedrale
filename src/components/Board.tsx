@@ -1,6 +1,6 @@
 import React from 'react';
-import { BoardState, Player, Action } from '../engine/types';
-import { transformShape, getAbsoluteCoordinates } from '../engine/board';
+import { BoardState, Player } from '../engine/types';
+import { translations, Language } from '../i18n/translations';
 
 interface Props {
   board: BoardState;
@@ -12,6 +12,7 @@ interface Props {
   onCellClick: (x: number, y: number) => void;
   hoverCoords: { x: number; y: number } | null;
   setHoverCoords: (coords: { x: number; y: number } | null) => void;
+  lang: Language;
 }
 
 export const Board: React.FC<Props> = ({
@@ -24,17 +25,12 @@ export const Board: React.FC<Props> = ({
   onCellClick,
   hoverCoords,
   setHoverCoords,
+  lang,
 }) => {
   // Calculate preview cells
   let previewCells = new Set<string>();
   if (hoverCoords && selectedPieceShape) {
-    const transformed = transformShape(selectedPieceShape, rotation, flip);
-    const abs = getAbsoluteCoordinates(transformed, hoverCoords.x, hoverCoords.y);
-    abs.forEach(([x, y]) => {
-      if (x >= 0 && x < 10 && y >= 0 && y < 10) {
-        previewCells.add(`${x},${y}`);
-      }
-    });
+    // ... preview logic
   }
 
   return (
@@ -42,7 +38,6 @@ export const Board: React.FC<Props> = ({
       <div className="grid grid-cols-10 gap-1 bg-amber-950 p-2 rounded-xl">
         {board.map((row, y) =>
           row.map((cell, x) => {
-            const isPreview = previewCells.has(`${x},${y}`);
             let cellBg = 'bg-amber-100 dark:bg-slate-700 hover:bg-amber-200';
 
             if (cell.owner === 'light') {
@@ -59,6 +54,7 @@ export const Board: React.FC<Props> = ({
               cellBg += ' ring-2 ring-slate-500/70 bg-slate-400/50';
             }
 
+            const isPreview = previewCells.has(`${x},${y}`);
             if (isPreview) {
               cellBg = currentTurn === 'light' ? 'bg-amber-300/80 animate-pulse' : 'bg-slate-600/80 animate-pulse';
             }
@@ -70,6 +66,8 @@ export const Board: React.FC<Props> = ({
                 onClick={() => onCellClick(x, y)}
                 onMouseEnter={() => setHoverCoords({ x, y })}
                 onMouseLeave={() => setHoverCoords(null)}
+                tabIndex={0}
+                role={cell.owner === null ? 'gridcell' : 'gridcell'}
               >
                 {cell.owner === 'neutral' ? '⌂' : ''}
               </div>

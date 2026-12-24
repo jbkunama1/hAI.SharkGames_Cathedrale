@@ -6,8 +6,8 @@ Thank you for contributing! Please follow these steps:
 
 1. Clone the repo:
    ```bash
-   git clone https://github.com/your-org/cathedral-game.git
-   cd cathedral-game
+   git clone https://github.com/your-org/hai-sharkgames-cathedrale.git
+   cd hai-sharkgames-cathedrale
    ```
 
 2. Install dependencies:
@@ -58,7 +58,7 @@ Commit frequently with small changes.
 
 ## Reporting Issues
 
-Use the issue template [Templates](https://github.com/your-org/cathedral-game/blob/main/.github/ISSUE_TEMPLATE.md).
+Use the issue template [Templates](https://github.com/your-org/hai-sharkgames-cathedrale/blob/main/.github/ISSUE_TEMPLATE.md).
 
 ---
 

@@ -1,5 +1,5 @@
 // Simple service worker for PWA offline support
-const CACHE_NAME = 'cathedral-game-v1';
+const CACHE_NAME = 'hai-sharkgames-cathedrale-v1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

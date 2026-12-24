@@ -1,4 +1,4 @@
-# Cathedral - Mittelalterliche Stadt
+Cathedral - Mittelalterliche Stadt
 
 Ein vollständiges Web-Umsetzung des Brettspiels "Cathedral" (Mattel/Gigamic). Fan-Projekt, nicht affiliert mit dem Original-Verlag.
 
@@ -18,21 +18,25 @@ Brettspiel für 2 Spieler (oder gegen Computer-Bots). Die Spieler bauen innerhal
 
 ## Schnellstart
 
+```bash
 npm install
 npm run dev
+```
 
 Öffne http://localhost:8080.
 
 Für Produktion:
 
+```bash
 npm run build
 npx vite preview
+```
 
 ## Docker
 
 Docker-Build (statische Version):
 
-docker build -t cathedral-game -f docker/Dockerfile .
+docker build -t hai-sharkgames-cathedrale -f docker/Dockerfile .
 
 oder mit Docker Compose:
 
@@ -42,21 +46,21 @@ Die Anwendung läuft dann auf Port 8080 (Default). Port kann via `PORT` ENV geä
 
 ## Regeln-Kurzfassung
 
-Siehe docs/RULES.md
+Siehe [docs/RULES.md](docs/RULES.md).
 
 ## Architektur
 
-- src/engine: reine, deterministische Spiel-Engine
-- src/bots: Bots (Einfach, Mittel, Schwer)
-- src/ui: React-Komponenten
-- src/i18n: Übersetzungen (DE/EN)
-- tests/: Unit-Tests (Engine, Bot-Simulation)
+- `src/engine`: reine, deterministische Spiel-Engine
+- `src/bots`: Bots (Einfach, Mittel, Schwer)
+- `src/ui`: React-Komponenten
+- `src/i18n`: Übersetzungen (DE/EN)
+- `tests/`: Unit-Tests (Engine, Bot-Simulation)
 
 ## Bot-Beschreibung
 
-- Einfach: Zufällig legal
-- Mittel: Heuristik (größere Steine zuerst)
-- Schwer: Heuristik + Lookahead (MCTS/Minimax)
+- **Einfach**: Zufällig legal
+- **Mittel**: Heuristik (größere Steine zuerst)
+- **Schwer**: Heuristik + Lookahead (MCTS/Minimax)
 
 ## Roadmap
 
@@ -70,11 +74,11 @@ Siehe docs/RULES.md
 
 ## Lizenz
 
-MIT. Siehe LICENSE.
+MIT. Siehe [LICENSE](LICENSE).
 
 ## Disclaimer
 
-Fan-Projekt, nicht affiliert. Die Regeln basieren auf dem Original-Spiel von Mattel/Gigamic; die Grafiken sind selbst erstellt oder generische Formen.
+Fan-Projekt, nicht affiliiert. Die Regeln basieren auf dem Original-Spiel von Mattel/Gigamic; die Grafiken sind selbst erstellt oder generische Formen.
 
 ## Screenshots & GIFs
 
@@ -84,7 +88,7 @@ Fan-Projekt, nicht affiliert. Die Regeln basieren auf dem Original-Spiel von Mat
 
 ### GitHub Pages
 
-Die statische Version wird über GitHub Actions deployed (Workflow .github/workflows/pages.yml).
+Die statische Version wird über GitHub Actions deployed (Workflow `.github/workflows/pages.yml`).
 
 ### Docker (GHCR)
 
@@ -95,12 +99,12 @@ Bilder werden auf GHCR veröffentlicht (Tags: latest, semver, sha). Multi-Arch (
 Nutze die Stack-Variante: Image von GHCR, ohne Build-Context:
 ```yaml
 services:
-  cathedral-game:
-    image: ghcr.io/owner/cathedral-game:latest
+  hai-sharkgames-cathedrale:
+    image: ghcr.io/owner/hai-sharkgames-cathedrale:latest
     ports:
       - "8080:8080"
 ```
 
 ## Lizenz der Assets
 
-Alle Assets sind offen und frei. Siehe ASSETS.md.
+Alle Assets sind offen und frei. Siehe [ASSETS.md](ASSETS.md).

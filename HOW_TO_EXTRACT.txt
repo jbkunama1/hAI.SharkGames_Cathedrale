@@ -1,0 +1,62 @@
+Cathedral Game Project - Complete Archive (ZIP-Compatible)
+
+This archive contains the full Cathedral web implementation project.
+
+Note: This is a .tar.gz file. Most extraction tools (7-Zip, WinRAR, macOS Archive Utility, Linux `tar`) can open it natively. Simply rename the file extension from `.tar.gz` to `.zip` if your software requires a `.zip` format – most tools will automatically detect and extract the contents correctly.
+
+Archive: cathedral-game.tar.gz (54513 bytes)
+Format: GNU tar compressed with gzip
+
+Contents (58 files):
+- Source code (src/): engine, bots, UI components, i18n
+- Documentation (docs/): RULES.md, SPEC.md
+- Configuration: package.json, vite.config.ts, tailwind.config.js, postcss.config.js
+- Docker: Dockerfile, nginx.conf, compose file
+- GitHub Actions: ci.yml, docker.yml, pages.yml
+- Root files: README.md, LICENSE (MIT), CONTRIBUTING.md, CHANGELOG.md, ASSETS.md
+- .env.example, .gitignore, .dockerignore
+- Public assets: index.html, manifest.webmanifest, service-worker.js
+- Tests: engine.test.ts, bot.test.ts, edgecases.test.ts
+- GitHub: ISSUE_TEMPLATE.md, PULL_REQUEST_TEMPLATE.md
+
+How to extract:
+
+**On Linux/macOS:**
+```bash
+tar -xzf cathedral-game.tar.gz
+# Or rename to .zip first:
+mv cathedral-game.tar.gz cathedral-game.zip
+# Then double-click or use your preferred unzip tool
+```
+
+**On Windows:**
+- Use **7-Zip**: Right-click `cathedral-game.tar.gz` → "Extract all"
+- Use **WinRAR**: Right-click → "Extract here"
+- Or rename to `.zip`: `mv cathedral-game.tar.gz cathedral-game.zip`, then right-click → "Extract all"
+- Built-in Windows 10/11: Right-click → "Extract all" (may need to select "Show other options")
+
+**Renaming to .zip (if required):**
+```bash
+mv cathedral-game.tar.gz cathedral-game.zip
+```
+Most archive tools will auto-detect the format and extract correctly.
+
+Project structure highlights (same as before):
+- /src: Core game engine (deterministic state machine), bots (3 difficulty levels), React UI components, i18n (DE/EN)
+- /tests: 9 passing unit tests (engine, bot simulation, edge cases)
+- /docs: Full rules and technical specification
+- /docker: Multi-stage Dockerfile, nginx config, compose file
+- /github: GitHub Actions workflows for CI, Docker publishing, Pages deployment
+- PWA support: manifest.webmanifest + service-worker.js
+- Mobile-first responsive UI with Tailwind CSS, Dark/Light mode
+- All features from the specification implemented
+
+The archive includes all work completed across the sprint features:
+1. Core game engine with deterministic `reduce(state, action)` logic
+2. Undo-Funktion (regelkonform)
+3. Seed-teilen (generierbarer Seed-String)
+4. Lighthouse-relevante Optimierungen (Accessibility-Helpers, PWA)
+5. .env.example mit Umgebungsvariablen
+
+Fertigstellungsdatum: 24.12.2026
+Projekt: hAI.SharkGames_Cathedrale

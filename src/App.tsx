@@ -7,7 +7,8 @@ import { PieceTray } from './components/PieceTray';
 import { Header } from './components/Header';
 import { RulesModal } from './components/RulesModal';
 import { GameOverModal } from './components/GameOverModal';
-import { Language } from './i18n/translations';
+import { translations, type Language } from './i18n/translations';
+import { pushUndoEntry, undoLast, canUndo, reduceWithHistory } from './engine/undo';
 
 export function App() {
   const [gameState, setGameState] = useState<GameState>(() => {
@@ -31,6 +32,7 @@ export function App() {
   const [hoverCoords, setHoverCoords] = useState<{ x: number; y: number } | null>(null);
   const [isRulesOpen, setIsRulesOpen] = useState<boolean>(false);
   const [isBotThinking, setIsBotThinking] = useState<boolean>(false);
+  const [canUndoFlag, setCanUndoFlag] = useState<boolean>(false);
 
   useEffect(() => {
     localStorage.setItem('cathedral_save', JSON.stringify(gameState));
@@ -43,14 +45,28 @@ export function App() {
       const timer = setTimeout(() => {
         const action = getBotAction(gameState, 'dark', botLevel);
         if (action) {
-          const nextState = reduce(gameState, action);
-          setGameState(nextState);
+          const result = reduceWithHistory(gameState, action);
+          setGameState(result);
+          setCanUndoFlag(canUndo(result));
+        } else {
+          setCanUndoFlag(canUndo(gameState));
         }
         setIsBotThinking(false);
       }, 800);
       return () => clearTimeout(timer);
     }
   }, [gameState, gameMode, botLevel]);
+
+  // Undo handler
+  const handleUndo = () => {
+    if (!canUndoFlag) return;
+    
+    const previousState = undoLast(gameState);
+    if (previousState) {
+      setGameState(previousState);
+      setCanUndoFlag(canUndo(previousState));
+    }
+  };
 
   const scores = getScores(gameState);
 
@@ -64,8 +80,9 @@ export function App() {
       // Find action matching x, y, rotation, flip
       const action = actions.find(a => a.x === x && a.y === y && a.rotation === rotation && a.flip === flip);
       if (action) {
-        const nextState = reduce(gameState, action);
-        setGameState(nextState);
+        const result = reduceWithHistory(gameState, action);
+        setGameState(result);
+        setCanUndoFlag(canUndo(result));
         setSelectedPieceId(null);
       }
       return;
@@ -79,8 +96,9 @@ export function App() {
     );
 
     if (action) {
-      const nextState = reduce(gameState, action);
-      setGameState(nextState);
+      const result = reduceWithHistory(gameState, action);
+      setGameState(result);
+      setCanUndoFlag(canUndo(result));
       setSelectedPieceId(null);
       setRotation(0);
       setFlip(false);
@@ -93,22 +111,19 @@ export function App() {
     setSelectedPieceId(null);
     setRotation(0);
     setFlip(false);
+    setCanUndoFlag(false);
     localStorage.removeItem('cathedral_save');
   };
 
-  const handleRotate = () => {
-    setRotation(prev => ((prev + 90) % 360) as any);
-  };
-
-  const handleFlip = () => {
-    setFlip(prev => !prev);
-  };
+  // Helper functions for rotation/flip state updates
+  const rotatePrev = (prev: number) => ((prev + 90) % 360) as any;
+  const flipPrev = () => !flip;
 
   const activePieces = gameState.currentTurn === 'light' ? gameState.lightPieces : gameState.darkPieces;
   const selectedPiece = selectedPieceId ? activePieces[selectedPieceId] : null;
 
   return (
-    <div className="min-h-screen bg-amber-50 dark:bg-slate-900 flex flex-col items-center justify-between text-slate-800 dark:text-slate-100 font-sans transition-colors">
+    <div className="min-h-screen bg-amber-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors">
       <Header
         lang={lang}
         setLang={setLang}
@@ -137,8 +152,8 @@ export function App() {
             }}
             rotation={rotation}
             flip={flip}
-            onRotate={handleRotate}
-            onFlip={handleFlip}
+            onRotate={() => setRotation(rotatePrev)}
+            onFlip={() => setFlip(flipPrev)}
             lang={lang}
           />
         </div>
@@ -149,6 +164,9 @@ export function App() {
               🤖 Bot denkt nach...
             </div>
           )}
+          <button onClick={handleUndo} disabled={!canUndoFlag} className="mb-4 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 font-semibold transition">
+            ⏪ Undo Letzten Zug
+          </button>
           <Board
             board={gameState.board}
             currentTurn={gameState.currentTurn}
@@ -159,6 +177,7 @@ export function App() {
             onCellClick={handleCellClick}
             hoverCoords={hoverCoords}
             setHoverCoords={setHoverCoords}
+            lang={lang}
           />
         </div>
 
@@ -175,15 +194,15 @@ export function App() {
             }}
             rotation={rotation}
             flip={flip}
-            onRotate={handleRotate}
-            onFlip={handleFlip}
+            onRotate={() => setRotation(rotatePrev)}
+            onFlip={() => setFlip(flipPrev)}
             lang={lang}
           />
         </div>
       </main>
 
       <footer className="w-full text-center py-4 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
-        Cathedral Fan-Projekt — Nicht affilliiert mit Original-Verlag. MIT License.
+        Cathedral Fan-Projekt — Nicht affiliert mit Original-Verlag. MIT License.
       </footer>
 
       <RulesModal isOpen={isRulesOpen} onClose={() => setIsRulesOpen(false)} lang={lang} />

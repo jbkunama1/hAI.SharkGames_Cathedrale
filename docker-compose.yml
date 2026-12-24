@@ -1,9 +1,9 @@
 services:
-  cathedral-game:
+  hai-sharkgames-cathedrale:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: ghcr.io/${GITHUB_REPOSITORY_OWNER}/cathedral-game:latest
+    image: ghcr.io/${GITHUB_REPOSITORY_OWNER}/hai-sharkgames-cathedrale:latest
     ports:
       - "8080:8080"
     environment:
