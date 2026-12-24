@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -17,8 +18,17 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
     "typescript": "^5.5.3",
     "vite": "^5.3.4",
     "vitest": "^2.0.5"
+  },
+  "build": {
+    "appId": "de.realteacher.cathedral",
+    "productName": "Cathedral",
+    "files": ["dist/**", "electron/**"],
+    "directories": { "output": "dist-electron" },
+    "win": { "target": ["portable"] }
   }
 }
