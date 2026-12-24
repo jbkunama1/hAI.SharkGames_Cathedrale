@@ -1,15 +1,8 @@
-# Cathedral - Mittelalterliche Stadt 🏰
+Cathedral - Mittelalterliche Stadt 🏰
 
-[![npm](https://img.shields.io/npm/v/hai-sharkgames-catredrale.svg?color=important)](https://www.npmjs.com/package/hai-sharkgames-catredrale)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://choosealicenses.com/license/mit)
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](https://github.com/jbkunama1/hAI.SharkGames_Cathedrale/actions?query=workflow%3ACI)
-[![Docker](https://img.shields.io/docker/cloud/build/jbkunama1/hai-sharkgames-catredrale?color=blue)](https://hub.docker.com/r/jbkunama1/hai-sharkgames-catredrale)
-[![PWA](https://img.shields.io/badge/PWA-ready-brightgreen)](https://github.com/jbkunama1/hAI.SharkGames_Cathedrale/blob/master/public/manifest.webmanifest)
-[![GitHub](https://img.shields.io/badge/github-%23181717.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/jbkunama1/hAI.SharkGames_Cathedrale)
+Ein vollständiges Web-Umsetzung des Brettspiels "Cathedral" (Mattel/Gigamic). Fan-Projekt, nicht affiliert mit dem Original-Verlag.
 
----
-
-## 🎲 Spielethema
+## Spielethema
 
 Brettspiel für 2 Spieler (oder gegen Computer-Bots). Die Spieler bauen innerhalb der Stadtmauern und versuchen, Gebiet zu umschließen, um Gegner-Steine zu fangen.
 
