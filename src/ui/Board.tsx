@@ -39,6 +39,8 @@ export function Board(props: Props) {
   };
 
   const shapes: React.ReactNode[] = [];
+  const outlines: React.ReactNode[] = [];
+  const terrs: React.ReactNode[] = [];
   const marks: React.ReactNode[] = [];
   for (let y = 0; y < BOARD_SIZE; y++) {
     for (let x = 0; x < BOARD_SIZE; x++) {
@@ -46,15 +48,20 @@ export function Board(props: Props) {
       const X = PAD + x * 10;
       const Y = PAD + y * 10;
       if (c.territoryOwner) {
-        shapes.push(<rect key={`t${x},${y}`} x={X + 0.5} y={Y + 0.5} width={9} height={9} rx={1.2} fill={`url(#hatch-${c.territoryOwner})`} />);
+        terrs.push(<rect key={`t${x},${y}`} x={X + 0.5} y={Y + 0.5} width={9} height={9} rx={1.2} fill={`url(#hatch-${c.territoryOwner})`} />);
       }
       if (!c.owner || !c.pieceId) continue;
       const cls = `piece-${c.owner}${highlight.has(`${x},${y}`) ? ' just-placed' : ''}`;
       const same = (nx: number, ny: number) => nx < BOARD_SIZE && ny < BOARD_SIZE && board[ny][nx].pieceId === c.pieceId && board[ny][nx].owner === c.owner;
-      shapes.push(<rect key={`p${x},${y}`} className={cls} x={X + 0.8} y={Y + 0.8} width={8.4} height={8.4} rx={1.4} strokeWidth={0.6} />);
-      if (same(x + 1, y)) shapes.push(<rect key={`r${x},${y}`} className={`${cls} joint`} x={X + 8} y={Y + 0.8} width={4} height={8.4} />);
-      if (same(x, y + 1)) shapes.push(<rect key={`d${x},${y}`} className={`${cls} joint`} x={X + 0.8} y={Y + 8} width={8.4} height={4} />);
-      if (same(x + 1, y) && same(x, y + 1) && same(x + 1, y + 1)) shapes.push(<rect key={`q${x},${y}`} className={`${cls} joint`} x={X + 8} y={Y + 8} width={4} height={4} />);
+      // Zelle + Verbindungsstücke: erst Kontur (dicker), dann Füllung – ergibt eine geschlossene Gebäudeform.
+      const parts: [number, number, number, number][] = [[X + 0.8, Y + 0.8, 8.4, 8.4]];
+      if (same(x + 1, y)) parts.push([X + 8, Y + 0.8, 4, 8.4]);
+      if (same(x, y + 1)) parts.push([X + 0.8, Y + 8, 8.4, 4]);
+      if (same(x + 1, y) && same(x, y + 1) && same(x + 1, y + 1)) parts.push([X + 8, Y + 8, 4, 4]);
+      parts.forEach(([px, py, w, h], i) => {
+        outlines.push(<rect key={`o${x},${y},${i}`} className={`${cls} outline`} x={px} y={py} width={w} height={h} rx={i ? 0 : 1.4} strokeWidth={1.4} />);
+        shapes.push(<rect key={`f${x},${y},${i}`} className={`${cls} fill-only`} x={px} y={py} width={w} height={h} rx={i ? 0 : 1.4} />);
+      });
       const id = `${c.owner}:${c.pieceId}`;
       if (!labelled.has(id)) {
         labelled.add(id);
@@ -93,6 +100,8 @@ export function Board(props: Props) {
           const y = Math.floor(i / BOARD_SIZE);
           return <rect key={i} x={PAD + x * 10 + 0.4} y={PAD + y * 10 + 0.4} width={9.2} height={9.2} rx={1} className="cell" />;
         })}
+        {terrs}
+        {outlines}
         {shapes}
         {marks}
         {[...legalCells].map(k => {

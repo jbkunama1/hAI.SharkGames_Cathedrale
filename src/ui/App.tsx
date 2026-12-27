@@ -366,8 +366,8 @@ export function App() {
           </div>
           <div className="flex w-full items-center gap-2">
             <p className="hint flex-1" role="status">{hint}</p>
-            <button type="button" className="btn" onClick={rotate} disabled={!canRotate} aria-label={`${t.rotateHint}, ${rotation}°`}>
-              ↻ {rotation}°
+            <button type="button" className="btn" onClick={rotate} disabled={!canRotate} title={t.rotateHint}>
+              ↻ <span className="sr-only">{t.rotate} </span>{rotation}°
             </button>
           </div>
         </div>
@@ -388,11 +388,11 @@ export function App() {
                 </label>
               ))}
               <div className="flex flex-wrap gap-2 pt-1">
-                <button type="button" className="btn" onClick={() => setPrefs({ lang: prefs.lang === 'de' ? 'en' : 'de' })} aria-label={t.language}>
-                  🌐 {prefs.lang.toUpperCase()}
+                <button type="button" className="btn" onClick={() => setPrefs({ lang: prefs.lang === 'de' ? 'en' : 'de' })} title={t.language}>
+                  🌐 <span className="sr-only">{t.language} </span>{prefs.lang.toUpperCase()}
                 </button>
-                <button type="button" className="btn" onClick={() => setPrefs({ theme: themeNext[prefs.theme] })} aria-label={`${t.theme}: ${themeLabel}`}>
-                  🌓 {themeLabel}
+                <button type="button" className="btn" onClick={() => setPrefs({ theme: themeNext[prefs.theme] })} title={t.theme}>
+                  🌓 <span className="sr-only">{t.theme}: </span>{themeLabel}
                 </button>
                 <button type="button" className="btn" onClick={() => setPrefs({ sound: !prefs.sound })} aria-pressed={prefs.sound}>
                   {prefs.sound ? `🔊 ${t.soundOn}` : `🔇 ${t.soundOff}`}

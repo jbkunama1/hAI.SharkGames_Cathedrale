@@ -11,9 +11,9 @@
   --accent-text: #ffffff;
   --wall: #7c2d12;
   --ground: #cdb68a;
-  --cell: #ecdcb8;
-  --light-fill: #fbf1da;
-  --light-stroke: #8a5a2b;
+  --cell: #e4cf9f;
+  --light-fill: #fffdf7;
+  --light-stroke: #9a5b1e;
   --dark-fill: #4a2c1d;
   --dark-stroke: #e9cfa6;
   --neutral-fill: #9ca3af;
@@ -79,7 +79,8 @@ body { font-family: ui-rounded, 'Segoe UI', system-ui, -apple-system, Roboto, sa
 .piece-light { fill: var(--light-fill); stroke: var(--light-stroke); }
 .piece-dark { fill: var(--dark-fill); stroke: var(--dark-stroke); }
 .piece-neutral { fill: var(--neutral-fill); stroke: var(--neutral-stroke); }
-.joint { stroke: none; }
+.fill-only { stroke: none; }
+.piece-light.outline, .piece-dark.outline, .piece-neutral.outline { fill: none; }
 .terr-bg-light { fill: #f7e7c0; }
 .terr-line-light { stroke: #b7791f; }
 .terr-bg-dark { fill: #b08968; }
