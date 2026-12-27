@@ -118,6 +118,12 @@ services:
     ports:
       - "8080:8080"
     restart: unless-stopped
+    networks:
+      - highfishNetwork
+
+networks:
+  highfishNetwork:
+    external: true
 ```
 
 ## 🎨 Lizenz der Assets
