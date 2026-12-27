@@ -253,8 +253,6 @@ export function App() {
   // Ziehen aus der Ablage aufs Brett
   const onDragStart = (id: string, e: React.PointerEvent) => {
     if (e.button !== 0) return;
-    setSelectedId(id);
-    setRotation(0);
     let moved = false;
     const cellAt = (ev: PointerEvent): Coord | null => {
       const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.board-grid');
@@ -267,6 +265,10 @@ export function App() {
     const move = (ev: PointerEvent) => {
       const c = cellAt(ev);
       if (c) {
+        if (!moved) {
+          setSelectedId(id);
+          setRotation(0);
+        }
         moved = true;
         setCursor(c);
       }
