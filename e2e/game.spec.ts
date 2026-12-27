@@ -22,10 +22,9 @@ test('Startseite mit Regel-Overlay', async ({ page }, info) => {
 test('Mensch setzt Kathedrale und Gebäude, Bot antwortet', async ({ page }, info) => {
   await setup(page, { light: 'human', dark: 'easy' }, 'e2e-human');
   const grid = page.getByRole('grid', { name: 'Spielbrett' });
-  const box = (await grid.boundingBox())!;
-  const at = (x: number, y: number) => ({ x: box.x + (x + 0.5) * (box.width / 10), y: box.y + (y + 0.5) * (box.height / 10) });
   const tap = async (x: number, y: number) => {
-    const p = at(x, y);
+    const box = (await grid.boundingBox())!;
+    const p = { x: box.x + (x + 0.5) * (box.width / 10), y: box.y + (y + 0.5) * (box.height / 10) };
     if (info.project.name === 'mobile') {
       await page.touchscreen.tap(p.x, p.y);
       await page.touchscreen.tap(p.x, p.y);

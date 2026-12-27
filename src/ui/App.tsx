@@ -337,9 +337,13 @@ export function App() {
               <div key={p} className={`score ${current === p && !over ? 'score-active' : ''}`}>
                 <span className={`dot dot-${p}`} aria-hidden="true" />
                 <span className="font-bold">{name(p)}</span>
-                {current === p && !over && <span className="chip">{prefs.seats[p] === 'human' ? `▶ ${t.turn}` : `🤖 ${thinking ? t.thinking : ''}`}</span>}
-                <span className="ml-auto text-xs opacity-80">{t.remaining}</span>
-                <span className="text-lg font-black"><AnimatedNumber value={scores[p]} /></span>
+                {current === p && !over && (
+                  <span className="chip" title={prefs.seats[p] === 'human' ? t.turn : `Bot ${thinking ? t.thinking : ''}`}>
+                    {prefs.seats[p] === 'human' ? '▶' : thinking ? '🤖…' : '🤖'}
+                  </span>
+                )}
+                <span className="ml-auto hidden text-xs opacity-80 sm:inline">{t.remaining}</span>
+                <span className="ml-auto text-lg font-black sm:ml-0" title={t.remaining}><AnimatedNumber value={scores[p]} /></span>
                 <span className="text-xs opacity-80" title={t.territory}>🚩<AnimatedNumber value={terr[p]} /></span>
               </div>
             ))}

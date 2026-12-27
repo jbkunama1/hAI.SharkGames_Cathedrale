@@ -66,7 +66,7 @@ body { font-family: ui-rounded, 'Segoe UI', system-ui, -apple-system, Roboto, sa
 .dot-dark { background: var(--dark-fill); border-color: var(--dark-stroke); }
 
 .status { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; }
-.score { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .5rem .7rem; border-radius: .9rem; background: var(--panel); border: 1px solid var(--panel-border); min-height: 44px; }
+.score { display: flex; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; align-items: center; gap: .35rem; padding: .5rem .7rem; border-radius: .9rem; background: var(--panel); border: 1px solid var(--panel-border); min-height: 44px; }
 .score-active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .chip { font-size: .7rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px; background: var(--accent); color: var(--accent-text); }
 .hint { font-size: .875rem; min-height: 44px; display: flex; align-items: center; padding: .4rem .7rem; border-radius: .8rem; background: var(--panel); border: 1px dashed var(--panel-border); }
