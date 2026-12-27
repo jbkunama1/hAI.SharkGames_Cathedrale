@@ -1,49 +1,48 @@
-import { BoardState, Player } from './types';
+import { BOARD_SIZE, BoardState, Coord, Rotation } from './types';
+
+export const ROTATIONS: Rotation[] = [0, 90, 180, 270];
 
 export function createEmptyBoard(): BoardState {
-  const board: BoardState = [];
-  for (let y = 0; y < 10; y++) {
-    const row = [];
-    for (let x = 0; x < 10; x++) {
-      row.push({
-        owner: null,
-        territoryOwner: null,
-        pieceId: null,
-      });
+  return Array.from({ length: BOARD_SIZE }, () =>
+    Array.from({ length: BOARD_SIZE }, () => ({ owner: null, territoryOwner: null, pieceId: null })),
+  );
+}
+
+/** Dreht eine Form (im Uhrzeigersinn) und normalisiert sie auf (0,0). Spiegeln ist nicht erlaubt. */
+export function rotateShape(shape: Coord[], rotation: Rotation): Coord[] {
+  let pts = shape.map(([x, y]) => [x, y] as Coord);
+  for (let r = 0; r < rotation; r += 90) pts = pts.map(([x, y]) => [-y, x] as Coord);
+  const minX = Math.min(...pts.map(([x]) => x));
+  const minY = Math.min(...pts.map(([, y]) => y));
+  return pts.map(([x, y]) => [x - minX, y - minY] as Coord).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+}
+
+const orientationCache = new Map<string, { rotation: Rotation; shape: Coord[] }[]>();
+
+/** Alle unterschiedlichen Ausrichtungen einer Form (Duplikate durch Symmetrie entfernt). */
+export function uniqueOrientations(shape: Coord[]): { rotation: Rotation; shape: Coord[] }[] {
+  const key = JSON.stringify(shape);
+  const cached = orientationCache.get(key);
+  if (cached) return cached;
+  const seen = new Set<string>();
+  const result: { rotation: Rotation; shape: Coord[] }[] = [];
+  for (const rotation of ROTATIONS) {
+    const s = rotateShape(shape, rotation);
+    const k = JSON.stringify(s);
+    if (!seen.has(k)) {
+      seen.add(k);
+      result.push({ rotation, shape: s });
     }
-    board.push(row);
   }
-  return board;
+  orientationCache.set(key, result);
+  return result;
 }
 
-export function transformShape(shape: [number, number][], rotation: 0 | 90 | 180 | 270, flip: boolean): [number, number][] {
-  let transformed = shape.map(([x, y]) => [x, y] as [number, number]);
-
-  if (flip) {
-    transformed = transformed.map(([x, y]) => [-x, y]);
-  }
-
-  const rad = (rotation * Math.PI) / 180;
-  const cos = Math.round(Math.cos(rad));
-  const sin = Math.round(Math.sin(rad));
-
-  transformed = transformed.map(([x, y]) => {
-    const rx = x * cos - y * sin;
-    const ry = x * sin + y * cos;
-    return [rx, ry];
-  });
-
-  // Normalize coordinates so min x and min y are 0
-  let minX = Infinity;
-  let minY = Infinity;
-  transformed.forEach(([x, y]) => {
-    if (x < minX) minX = x;
-    if (y < minY) minY = y;
-  });
-
-  return transformed.map(([x, y]) => [x - minX, y - minY]);
+export function cloneBoard(board: BoardState): BoardState {
+  return board.map(row => row.map(cell => ({ ...cell })));
 }
 
-export function getAbsoluteCoordinates(shape: [number, number][], startX: number, startY: number): [number, number][] {
-  return shape.map(([x, y]) => [startX + x, startY + y]);
+/** Spaltenbuchstabe + Zeilennummer, z. B. "C4". */
+export function coordLabel(x: number, y: number): string {
+  return `${String.fromCharCode(65 + x)}${y + 1}`;
 }

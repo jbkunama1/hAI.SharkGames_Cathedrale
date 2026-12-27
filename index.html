@@ -2,11 +2,17 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23d97706' d='M12 2L2 12h3v8h14v-8h3L12 2z'/></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cathedral - Mittelalterliche Stadt</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Domstadt – Fan-Umsetzung eines klassischen Gebiets-Legespiels für 2 Spieler: Hot-Seat oder gegen Bots, offline als PWA." />
+    <meta name="theme-color" content="#7c2d12" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Domstadt – Gebiets-Legespiel</title>
   </head>
-  <body class="bg-amber-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen">
+  <body>
     <div id="root"></div>
+    <noscript>Bitte JavaScript aktivieren.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

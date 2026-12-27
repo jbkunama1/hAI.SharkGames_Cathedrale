@@ -5,3 +5,8 @@ dist/
 .env.local
 .DS_Store
 *.local
+coverage/
+lighthouse/
+playwright-report/
+test-results/
+dist-electron/

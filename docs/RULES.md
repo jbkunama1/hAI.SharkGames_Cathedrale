@@ -1,57 +1,63 @@
-# Regeln von Cathedral (Brettspiel)
+# Regeln – Domstadt (Fan-Umsetzung von „Cathedral“)
+
+Quellen: Original-Spielregel (Mattel/Gigamic, u. a. [englische Anleitung](https://www.gameon.cafe/Pdf/GameInstructions/Cathedral_EN.pdf), [Family Games America](https://www.familygamesamerica.com/mainsite/web_cache/FGA/CATHEDRAL/consumerPDF/7-164855480198.pdf), [deutsche Anleitung „Kathedrale“](http://www.spielanleitung.com/download.php4?id=263), [Regelübersicht 3e.org](https://3e.org/cathedral/rules.html)). Texte hier sind eigene Zusammenfassungen.
 
 ## Spielziel
-Das Ziel von **Cathedral** (einem rundenbasierten abstrakten Strategiespiel für 2 Spieler) ist es, alle eigenen Gebäude innerhalb der Stadtmauern zu platzieren und gleichzeitig den Gegner daran zu hindern, dasselbe zu tun.
+Möglichst alle eigenen Gebäude in der Stadt unterbringen und den Gegner daran hindern. Am Ende gewinnt, wer **weniger Felder** an ungesetzten Gebäuden übrig hat.
 
 ## Spieleranzahl
-- Exakt **2 Spieler** („Licht“ vs. „Dunkel“).
+Genau **2** (Hell und Dunkel). Jeder Platz kann Mensch oder Bot (Einfach/Mittel/Schwer) sein.
 
-## Spielmaterial
-- Ein quadratisches Spielbrett (10×10 Raster, insgesamt 100 Felder), umgeben von Stadtmauern.
-- **14 Licht-Gebäude** (verschieden geformte Polyominos von 1 bis 5 Quadraten).
-- **14 Dunkel-Gebäude** (identischer Satz wie Licht).
-- **1 neutrale Kathedrale** (4 Quadrate, neutrales Gebäude).
-- Insgesamt 29 Spielsteine.
+## Material
+- Brett 10 × 10 Felder, umgeben von der Stadtmauer.
+- **Kathedrale** (neutral, 6 Felder, Kreuz mit verlängertem Fuß).
+- Je Spieler **14 Gebäude, zusammen 47 Felder**:
 
----
+| Gebäude | Felder | Anzahl |
+|---|---|---|
+| Taverne | 1 | 2 |
+| Stall | 2 | 2 |
+| Gasthaus (L) | 3 | 2 |
+| Brücke (I) | 3 | 1 |
+| Platz (2×2) | 4 | 1 |
+| Herrenhaus (T) | 4 | 1 |
+| Abtei (S) | 4 | 1 |
+| Akademie (F) | 5 | 1 |
+| Spital (+) | 5 | 1 |
+| Burg (U) | 5 | 1 |
+| Turm (W) | 5 | 1 |
 
-## Aufbau & Spielablauf
-1. **Startposition**: 
-   - Das Spielbrett ist zu Beginn leer.
-   - Der **Licht-Spieler** beginnt und platziert die neutrale **Kathedrale** an beliebiger Stelle auf dem 10×10-Gitter.
-   - Anschließend platziert der **Dunkel-Spieler** einen seiner Spielsteine.
-2. **Der Zug**:
-   - Die Spieler wechseln sich ab und platzieren jeweils einen ihrer Spielsteine pro Zug auf dem Brett.
-   - Alle Steine müssen exakt auf dem Raster ausgerichtet sein.
-   - Steine dürfen gedreht und gespiegelt werden.
+Abtei und Akademie sind bei Dunkel spiegelverkehrt (wie im Original).
 
----
+## Aufbau
+Brett leer. Hell setzt die Kathedrale beliebig aufs Brett.
 
-## Sonderregeln & Territoriums-Eroberung (Einschließen)
-1. **Einschließen von Gebiet**:
-   - Wenn ein Spieler einen Bereich des Bretts vollständig durch seine eigenen Steine und/oder die äußeren Stadtmauern lückenlos umschließt, gehört dieser Bereich fortan diesem Spieler.
-   - Die Begrenzung muss **Wand an Wand** erfolgen (nur **orthogonale** Verbindungen zählen; Diagonalkontakt schließt kein Gebiet ab).
-2. **Bedingung für erfolgreiche Eroberung**:
-   - Das eingeschlossene Gebiet darf **maximal einen** gegnerischen Spielstein ODER die neutrale Kathedrale enthalten (oder komplett leer sein).
-   - Enthält das eingeschlossene Gebiet zwei oder mehr gegnerische Steine (oder gemischte Steine), ist das Einschließen ungültig und kann nicht als Territorium beansprucht werden.
-3. **Folgen der Eroberung**:
-   - **Eingeschlossenes gegnerisches Gebäude**: Das Gebäude wird vom Brett entfernt und an den Gegner zurückgegeben (es kann in einem späteren Zug erneut platziert werden).
-   - **Eingeschlossene Kathedrale**: Die Kathedrale wird dauerhaft für den Rest des Spiels aus dem Spiel genommen.
-   - Das beanspruchte Territorium wird für den Gegner **gesperrt** (er darf dort keine Steine mehr platzieren). Der eigene Spieler darf in seinem eigenen beanspruchten Territorium frei bauen (bzw. es dient als Mauer).
+## Spielablauf
+1. Nach der Kathedrale beginnt **Dunkel**, danach abwechselnd.
+2. Ein Zug = ein Gebäude auf freie Felder setzen, am Raster ausgerichtet. **Drehen ja, Spiegeln nein** (Gebäude sind dreidimensional).
+3. Fremdes Gebiet darf nicht bebaut werden, eigenes schon.
 
----
+## Sonderregeln
+- **Gebiet:** Trennt ein Zug mit eigenen Gebäuden (und der Mauer) einen Bereich ab, wird er Gebiet des Spielers. Gebäude müssen **Seite an Seite** stehen; Eckkontakt schließt nicht ab.
+- **Kathedrale** zählt nie als Begrenzung.
+- **Erster Zug:** Mit dem jeweils ersten eigenen Gebäude kann kein Gebiet entstehen.
+- **Fangen:** Liegt im neu abgetrennten Bereich **genau ein** fremdes Gebäude (Gegner oder Kathedrale), wird es entfernt: Gegnergebäude gehen an den Besitzer zurück und dürfen später wieder gesetzt werden, die Kathedrale ist aus dem Spiel. Bei **zwei oder mehr** Gebäuden passiert nichts, der Bereich bleibt offen.
+- **Sofort oder nie:** Gefangen/beansprucht wird nur in dem Zug, der den Bereich abschließt.
 
-## Spielende & Wertung
-- Das Spiel endet, wenn **keiner der beiden Spieler mehr einen legalen Zug ausführen kann** (entweder weil das Brett voll ist oder weil die verbleibenden Steine nicht mehr auf das Brett passen).
-- **Siegbedingung**: 
-  - Wer als Erstes alle seine Gebäude platziert hat, gewinnt sofort.
-  - Wenn kein Spieler mehr ziehen kann, gewinnt der Spieler, dessen **verbleibende, nicht platzierte Gebäude die geringste Gesamtanzahl an Quadraten (Einheiten)** aufweisen. Bei Gleichstand gewinnt traditionell der Spieler, der nicht begonnen hat (oder Unentschieden, je nach Hausregel).
+## Spielende
+Wer kein Gebäude mehr setzen kann, setzt aus; der andere spielt weiter. Kann **niemand** mehr setzen, endet die Partie.
 
----
+## Wertung
+Felder der ungesetzten Gebäude zählen. Weniger gewinnt, Gleichstand = Unentschieden.
 
-## Bekannte Regel-Edge-Cases & Entscheidungen
-1. **Erster Zug (Kathedrale)**: Der Licht-Spieler platziert die Kathedrale im ersten Zug. Keine Eroberung im ersten Zug möglich.
-2. **Rotation und Spiegelung**: Alle Spielsteine dürfen frei gedreht und gespiegelt (geflippt) werden, solange sie auf das Gitter passen.
-3. **Sperrgebiet-Betreten**: Ein Spieler darf niemals Steine in das bereits vom Gegner beanspruchte Territorium setzen.
-4. **Wandkontakt**: Die äußeren Stadtmauern gelten automatisch als Teil der eigenen Wand bei der Territoriumsbildung.
-5. **Mehrere Steine im Einschluss**: Werden 2 oder mehr gegnerische Steine in einem Zug umschlossen, findet **keine** Eroberung statt (der Zug ist dennoch als normale Steinplatzierung gültig, aber das Territorium wird nicht beansprucht).
+## Edge-Cases und Entscheidungen
+| # | Frage | Entscheidung | Begründung |
+|---|---|---|---|
+| 1 | Zählen diagonale Lücken? | Bereiche werden über 8er-Nachbarschaft der nicht eigenen Felder gebildet; eine Diagonallücke verbindet also. | „corner to corner contact is not acceptable“ |
+| 2 | Wird ein Bereich, der beim Erstzug entstand, später nachträglich Gebiet? | Nein. Es zählen nur Bereiche, die der aktuelle Zug neu abtrennt. | Erstzug-Regel + „sofort oder nie“ |
+| 3 | Darf man im eigenen Gebiet bauen? | Ja. | Original: nur der Gegner ist ausgeschlossen |
+| 4 | Gleichstand | Unentschieden. | Anleitung nennt keinen Tiebreak |
+| 5 | Mehrere Bereiche in einem Zug | Jeder Bereich wird einzeln geprüft. | konsistent mit Regel |
+| 6 | Bereich enthält fremdes Gebiet | Wird wie normales Feld behandelt; beim Fangen wird es eigenes Gebiet. | sehr selten, einfache Regel |
+| 7 | Gleichartige Gebäude (2 Tavernen …) | Bot-Zugliste bietet jeden Typ nur einmal an. | identische Wirkung |
+| 8 | Undo | Immer erlaubt, solange menschliche Züge vorliegen; gegen Bots bis zum letzten eigenen Zug. | reines Replay, daher regelkonform |

@@ -1,4 +1,15 @@
 node_modules
 dist
+coverage
+.git
+.github
+android
+src-electron
+e2e
+docs
+lighthouse
+playwright-report
+test-results
 *.log
 .DS_Store
+.env

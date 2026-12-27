@@ -1,35 +1,32 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [1.1.0] - 2026-12-27
 
-## [Unreleased]
+### Geändert
+- Engine regeltreu neu: Kathedrale 6 Felder, Original-Gebäudesatz (14 Gebäude, 47 Felder), kein Spiegeln, Gebiet am Brettrand möglich, Eckkontakt schließt nicht ab, Kathedrale keine Mauer, Erstzug-Regel, Bauen im eigenen Gebiet, Aussetzen
+- Undo per deterministischem Replay; gegen Bots bis zum letzten eigenen Zug
+- Neutraler Projektname „Domstadt“, neues Farbthema, SVG-Brett
+- Docker-Runtime auf `nginx-unprivileged`, Port per `PORT`, Multi-Arch und `latest`-Tag
 
-### Added
-- Core game engine with deterministic state machine
-- Rule implementation based on official Cathedral rules
-- Piece definitions with 14 unique buildings per player + neutral Cathedral
-- Territory capture and enclosure detection (flood-fill algorithm)
-- Three bot difficulty levels (easy, medium, hard)
-- React-based UI with Tailwind CSS
-- Dark/light theme support
-- i18n support (German/English)
-- localStorage game save/restore
-- Unit tests and bot simulation tests
-- Docker support for containerized deployment
-- GitHub Actions CI/CD workflows
-- PWA manifest and service worker
+### Hinzugefügt
+- Seedbarer RNG, Seed teilen per URL
+- Bots: Mittel (1-Zug-Vorausschau), Schwer (Minimax Tiefe 2 mit Zeitlimit) im Web Worker, Stufe pro Platz
+- Tests: Regeln/Edge-Cases, 1000 Bot-Partien, Abdeckung der Engine 100 %
+- UI: Ziehen und Tippen, Tastatursteuerung, ARIA-Grid, Zugverlauf, Hinweise, Konfetti, Ton (optional), `prefers-reduced-motion`
+- PWA: eingebundenes Manifest, Service Worker, Icons
+- Workflows: QA (Playwright auf Smartphone/Desktop, Lighthouse), Release via Tag; ESLint in CI
 
-### Fixed
-- TypeScript strict mode compilation errors
-- Tailwind CSS PostCSS configuration issues
+### Behoben
+- `index.html` lud kein Skript – die gebaute Seite war leer
+- GitHub-Pages-Deploy (Environment, Base-Pfad)
+
+### Entfernt
+- `create-zip.js` (defekt), `HOW_TO_EXTRACT.txt`, eingecheckter Build in `dist/`
+
+## [1.0.0] - 2026-12-24
+- Erste Version (Engine, Bots, React-UI, Docker, CI)
 
 ## [0.1.0] - 2026-12-23
-
-### Added
-- Initial project setup with TypeScript, Vite, React, and Tailwind CSS
-- Documentation: RULES.md and SPEC.md
-- Basic HTML entry point and Vite configuration
-- Core engine skeleton with types and board utilities
+- Projektgerüst, RULES.md, SPEC.md

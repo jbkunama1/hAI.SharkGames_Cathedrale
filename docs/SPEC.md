@@ -1,95 +1,48 @@
-# Technische Spezifikation (SPEC.md) - Cathedral
+# Technische Spezifikation – Domstadt
 
-## 1. Architektur & Datenmodell
+## 1. Architektur
+```
+src/engine   reine, deterministische Spiellogik (kein DOM, kein I/O)
+src/bots     Bots (Einfach/Mittel/Schwer), Web Worker + Client
+src/ui       React-Komponenten (Board als SVG, Ablage, Log, Dialoge)
+src/i18n     Übersetzungen de/en
+tests/       Vitest (Regeln, Edge-Cases, 1000 Bot-Partien)
+e2e/         Playwright (Smartphone + Desktop, Screenshots)
+```
 
-### 1.1 Reine Engine (`src/engine/`)
-Die Spiellogik ist eine reine, deterministische TypeScript-Engine ohne jegliche DOM- oder I/O-Abhängigkeiten.
-- **Board**: 10×10 Grid (2D-Array oder flaches Array der Länge 100). Jeder Zellwert speichert:
-  - `owner`: `'light' | 'dark' | 'neutral' | null`
-  - `territoryOwner`: `'light' | 'dark' | null` (eingeschlossenes Gebiet)
-  - `pieceId`: string | null
-- **Pieces (Spielsteine)**:
-  - 14 Steine pro Spieler + 1 neutrale Kathedrale.
-  - Jeder Stein hat eine ID (`light-1` bis `light-14`, `dark-1` bis `dark-14`, `cathedral`), ein Array von relativen Koordinaten `[[x,y], ...]`, und einen Platzierungsstatus (`placed: boolean`).
-- **GameState**:
-  - `board`: Zellstatus-Matrix (10×10).
-  - `currentTurn`: `'light' | 'dark'`.
-  - `phase`: `'INIT_CATHEDRAL' | 'PLAYING' | 'GAME_OVER'`.
-  - `pieces`: Record<string, PieceState>.
-  - `winner`: `'light' | 'dark' | 'draw' | null`.
-  - `history`: Array von durchgeführten Zügen (für Undo / Replay / Log).
-  - `seed`: string / number für reproduzierbare Spiele.
+## 2. Datenmodell (`src/engine/types.ts`)
+- `Cell { owner: 'light'|'dark'|'neutral'|null, territoryOwner, pieceId }`, Brett `Cell[10][10]`.
+- `PieceState { id, kind, placed, shape }` – `shape` sind relative Koordinaten.
+- `GameState { board, currentTurn, phase, lightPieces, darkPieces, cathedralPlaced, cathedralRemoved, movesMade, winner, history, log, seed }`.
+- `Action { type: 'PLACE_PIECE', player, pieceId, x, y, rotation }` – kein Spiegeln.
+- `LogEntry` mit gefangenen Gebäuden, neuem Gebiet und Aussetzen.
 
-### 1.2 Determinismus & API
-- `createInitialState(seed?: string): GameState`
-- `getLegalActions(state: GameState, player: 'light' | 'dark'): Action[]`
-- `reduce(state: GameState, action: Action): GameState`
-- `isGameOver(state: GameState): boolean`
-- `getScores(state: GameState): { light: number, dark: number }` (Anzahl unplatzierter Quadrate).
+## 3. API
+| Funktion | Zweck |
+|---|---|
+| `createInitialState(seed)` | Startzustand |
+| `reduce(state, action)` | reiner Reducer; illegale Aktion → derselbe Zustand |
+| `getLegalActions(state, player)` | alle legalen Züge (Symmetrie-Duplikate entfernt) |
+| `isLegalAction`, `hasAnyLegalAction` | Validierung |
+| `isGameOver`, `getScores`, `getTerritory` | Status/Wertung |
+| `replay`, `undoLast` | Determinismus, Undo per Replay |
+| `createRng(seed)` | seedbarer RNG (mulberry32) |
 
----
+## 4. Zustandsautomat
+`INIT_CATHEDRAL` (Hell setzt Kathedrale) → `PLAYING` (Dunkel beginnt; abwechselnd; wer nicht kann, setzt aus) → `GAME_OVER` (niemand kann setzen).
 
-## 2. Zustandsautomat & Phasen
+## 5. Validierung
+Alle Felder im Brett, frei, nicht fremdes Gebiet; Gebäude des Spielers ungesetzt; Drehung ∈ {0, 90, 180, 270}.
+Gebietsprüfung nach jedem Zug (außer Erstzug): Bereiche aus nicht eigenen Feldern in 8er-Nachbarschaft; nur Bereiche, die vor dem Zug nicht identisch existierten; ≤ 1 fremdes Gebäude → Gebiet + Fangen.
 
-1. **`INIT_CATHEDRAL`**:
-   - Nur der Licht-Spieler ist am Zug.
-   - Einzige erlaubte Aktion: Platzierung der neutralen Kathedrale auf einem beliebigen gültigen Feld des 10×10-Rasters.
-   - Nach erfolgreicher Platzierung wechselt die Phase zu `PLAYING` und der Zug geht an Dunkel (oder Licht? Moment: gemäß Regeln platziert Licht die Kathedrale, danach platziert Dunkel seinen ersten Stein oder Licht? Laut Regeln: "The Light player starts by positioning the Cathedral... Now play with the Dark player positioning..."). 
-   - *Klarstellung*: Licht setzt Kathedrale. Danach ist Dunkel an der Reihe mit dem ersten normalen Stein (oder Licht setzt gleich noch einen Stein? Standardregel: Licht setzt Kathedrale, dann setzt Dunkel seinen ersten Stein). Wir implementieren: Licht setzt Kathedrale $\rightarrow$ Dunkel setzt ersten eigenen Stein $\rightarrow$ abwechselnd.
-2. **`PLAYING`**:
-   - Spieler wählen einen unplatzierten eigenen Stein, drehen/spiegeln ihn und platzieren ihn auf dem Brett.
-   - Nach der Platzierung wird geprüft, ob durch den neuen Stein (zusammen mit bestehenden Steinen und Mauern) neue geschlossene Bereiche entstanden sind (Einschließung).
-   - Erfüllt ein geschlossener Bereich die Bedingungen (maximal 1 gegnerischer Stein oder Kathedrale), wird das Gebiet beansprucht und der darin befindliche Stein entfernt (Kathedrale permanent, gegnerischer Stein zurück in den Vorrat).
-3. **`GAME_OVER`**:
-   - Weder Licht noch Dunkel haben legale Züge.
-   - Gewinner wird ermittelt (wenigste unplatzierte Quadrate).
+## 6. Bots
+- **Einfach:** zufälliger legaler Zug (seedbar).
+- **Mittel:** 1-Zug-Vorausschau, Bewertung `10·(Restfelder Gegner − eigene) + 3·(Gebietsdifferenz)`.
+- **Schwer:** Minimax Tiefe 2 über die 16 besten Kandidaten, Zeitlimit 1,2 s.
+- Nur `getLegalActions`, keine verdeckten Infos (es gibt keine). Ausführung im Web Worker, RNG = Seed + Zugnummer → reproduzierbar. Mindestens 650 ms sichtbare Denkpause.
 
----
+## 7. UI/UX
+Mobile-first ab 360 px, Brett als SVG mit transparentem ARIA-Grid darüber. Tippen = Vorschau, erneutes Tippen = setzen; Maus: Klick; Ziehen aus der Ablage. Tastatur: Pfeile, Enter, R, [ ], U, Esc. Hell/Dunkel/System-Design, Animationen (Pop beim Setzen, Zähler, Konfetti) mit `prefers-reduced-motion`. Ton (WebAudio) standardmäßig aus. Gebiet zusätzlich schraffiert, Gebäude mit Emoji – nicht nur Farbe.
 
-## 3. Aktionen & Validierungsregeln
-
-- **Action Type**: `PLACE_PIECE`
-  - `player`: `'light' | 'dark'`
-  - `pieceId`: `string`
-  - `x`: `number` (0–9)
-  - `y`: `number` (0–9)
-  - `rotation`: `0 | 90 | 180 | 270`
-  - `flip`: `boolean`
-- **Validierung (`isValidAction`)**:
-  - Der Stein existiert, gehört zum Spieler (oder Kathedrale in Phase 1) und ist noch nicht platziert.
-  - Alle Zellen des transformierten Steins liegen innerhalb des 10×10-Gitters.
-  - Keine Zelle überlappt bereits besetzte Zellen oder Zellen in gegnerischem Territorium.
-- **Einschleusungserkennung (Enclosure Detection)**:
-  - Nach jeder Platzierung wird mittels Flood-Fill (BFS/DFS auf den unbesetzten/un-claimed Feldern) nach geschlossenen Regionen gesucht, die nicht mit dem äußeren Rand (Stadtmauer) verbunden sind.
-  - Für jede gefundene geschlossene Region wird gezählt, wie viele gegnerische oder neutrale Steine sie enthält.
-  - Ist $\le 1$ Stein enthalten, wird das Gebiet als Territorium des Spielers markiert und der enthaltene Stein entfernt.
-
----
-
-## 4. Bot-Konzept (`src/bots/`)
-
-- **Einfach (Level 1)**: Wählt zufällig aus allen legalen Zügen (`getLegalActions`).
-- **Mittel (Level 2)**: Heuristischer Bot. Bewertet legale Züge nach Kriterien:
-  - Bevorzugt größere Steine zuerst (um Ballast zu minimieren).
-  - Versucht aktiv, gegnerische Steine einzuschließen oder eigenes Territorium zu vergrößern.
-- **Schwer (Level 3)**: MCTS (Monte Carlo Tree Search) oder Minimax mit Alpha-Beta-Pruning und Brett-Heuristik (Stein-Größe, verbleibende Quadrate, Mobilität), läuft in einem **Web Worker** mit einem strengen Zeitlimit von $< 1{,}5\text{ s}$, um die UI flüssig zu halten.
-- „Denkt nach…“-Anzeige und künstliche/natürliche Verzögerung bei Bot-Zügen für angenehme UX.
-
----
-
-## 5. UI / UX Konzept (`src/ui/`)
-
-- **Design & Layout**:
-  - Mobile-first (ab 360px), Touch-optimiert (Tap to select piece, Tap on board to place, or drag-and-drop).
-  - Große Tap-Ziele ($\ge 44\text{px}$), Unterstützung für Portrait & Landscape.
-  - Modernes, hochwertiges Farbthema (Holz-/Stein-Optik in SVG/CSS, Hell- und Dunkelmodus).
-- **Interaktion**:
-  - Stein-Auswahl aus dem linken/rechten Vorrat (Tray).
-  - Rotieren- und Spiegeln-Buttons für den aktiven Stein vor der Platzierung.
-  - Vorschau der Platzierung auf dem 10×10-Brett beim Hover/Touch.
-- **Zusatzfunktionen**:
-  - Automatischer Spielstand in `localStorage`.
-  - Undo-Funktion (wo regelkonform).
-  - Regel-Hilfe-Overlay (Kurzregeln aus `RULES.md`).
-  - Mehrsprachigkeit (DE/EN, Standard: DE).
-  - Konfetti-Effekt bei Sieg (`canvas-confetti` oder leichtgewichtige reine CSS/JS-Animation).
+## 8. Persistenz
+`localStorage`: Spielstand (`domstadt_save_v1`) und Einstellungen (`domstadt_prefs_v1`). Seed in der URL (`?seed=`), teilbar.

@@ -1,38 +1,44 @@
-import { PieceDefinition } from './types';
+import { Coord, Player, PlayerPieces } from './types';
 
-export const CATHEDRAL_DEFINITION: PieceDefinition = {
-  id: 'cathedral',
-  name: 'Kathedrale',
-  shape: [[0,0], [1,0], [0,1], [1,1]], // 2x2 square (or cross)
-  size: 4,
-};
+export interface PieceKind {
+  kind: string;
+  shape: Coord[];
+  count: number;
+  /** Bei Dunkel gespiegelt (Abtei, Akademie). */
+  mirroredForDark?: boolean;
+}
 
-export const BASE_PIECES: Omit<PieceDefinition, 'id'>[] = [
-  { name: 'Hütte 1', shape: [[0,0]], size: 1 },
-  { name: 'Hütte 2', shape: [[0,0], [1,0]], size: 2 },
-  { name: 'Laube', shape: [[0,0], [1,0], [2,0]], size: 3 },
-  { name: 'Winkel 3', shape: [[0,0], [0,1], [1,0]], size: 3 },
-  { name: 'Quadrat', shape: [[0,0], [1,0], [0,1], [1,1]], size: 4 },
-  { name: 'Turm', shape: [[0,0], [1,0], [2,0], [3,0]], size: 4 },
-  { name: 'Winkel 4', shape: [[0,0], [0,1], [0,2], [1,2]], size: 4 },
-  { name: 'Treppe 4', shape: [[0,0], [1,0], [1,1], [2,1]], size: 4 },
-  { name: 'T-Stück', shape: [[0,0], [1,0], [2,0], [1,1]], size: 4 },
-  { name: 'Langturm', shape: [[0,0], [1,0], [2,0], [3,0], [4,0]], size: 5 },
-  { name: 'L-Stück 5', shape: [[0,0], [0,1], [0,2], [0,3], [1,3]], size: 5 },
-  { name: 'U-Stück', shape: [[0,0], [2,0], [0,1], [1,1], [2,1]], size: 5 },
-  { name: 'Z-Stück 5', shape: [[0,0], [1,0], [1,1], [2,1], [2,2]], size: 5 },
-  { name: 'Kreuz 5', shape: [[1,0], [0,1], [1,1], [2,1], [1,2]], size: 5 },
+/** Kathedrale: 6 Felder, neutral. */
+export const CATHEDRAL_SHAPE: Coord[] = [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]];
+
+/** 14 Gebäude pro Spieler, zusammen 47 Felder. */
+export const PIECE_KINDS: PieceKind[] = [
+  { kind: 'tavern', shape: [[0, 0]], count: 2 },
+  { kind: 'stable', shape: [[0, 0], [0, 1]], count: 2 },
+  { kind: 'inn', shape: [[0, 0], [0, 1], [1, 1]], count: 2 },
+  { kind: 'bridge', shape: [[0, 0], [0, 1], [0, 2]], count: 1 },
+  { kind: 'square', shape: [[0, 0], [1, 0], [0, 1], [1, 1]], count: 1 },
+  { kind: 'manor', shape: [[0, 0], [1, 0], [2, 0], [1, 1]], count: 1 },
+  { kind: 'abbey', shape: [[0, 0], [0, 1], [1, 1], [1, 2]], count: 1, mirroredForDark: true },
+  { kind: 'academy', shape: [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]], count: 1, mirroredForDark: true },
+  { kind: 'infirmary', shape: [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]], count: 1 },
+  { kind: 'castle', shape: [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]], count: 1 },
+  { kind: 'tower', shape: [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2]], count: 1 },
 ];
 
-export function createPlayerPieces() {
-  const pieces: Record<string, { id: string; placed: boolean; shape: [number, number][] }> = {};
-  BASE_PIECES.forEach((bp, index) => {
-    const id = `piece-${index + 1}`;
-    pieces[id] = {
-      id,
-      placed: false,
-      shape: bp.shape,
-    };
-  });
+function mirror(shape: Coord[]): Coord[] {
+  const maxX = Math.max(...shape.map(([x]) => x));
+  return shape.map(([x, y]) => [maxX - x, y] as Coord);
+}
+
+export function createPlayerPieces(player: Player): PlayerPieces {
+  const pieces: PlayerPieces = {};
+  for (const k of PIECE_KINDS) {
+    const shape = player === 'dark' && k.mirroredForDark ? mirror(k.shape) : k.shape;
+    for (let i = 1; i <= k.count; i++) {
+      const id = k.count > 1 ? `${k.kind}-${i}` : k.kind;
+      pieces[id] = { id, kind: k.kind, placed: false, shape };
+    }
+  }
   return pieces;
 }

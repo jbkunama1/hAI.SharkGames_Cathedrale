@@ -1,29 +1,15 @@
-# Assets & Licenses
+# Assets und Lizenzen
 
-## Graphics
+| Asset | Herkunft | Lizenz |
+|---|---|---|
+| Spielbrett, Gebäude, Gebiets-Schraffur (`src/ui/Board.tsx`, `PieceIcon.tsx`) | selbst erstellte SVG-Formen | MIT (wie der Code) |
+| App-Icons `public/icon.svg`, `icon-192.png`, `icon-512.png` | selbst gezeichnet, PNGs erzeugt mit `scripts/make-icons.mjs` | CC0 |
+| Social-Preview `docs/social-preview.svg` | selbst erstellt | CC0 |
+| Emojis (🏰 ⛪ 🍺 🐴 …) | Systemschrift des Geräts | Darstellung durch das Betriebssystem |
+| Töne | synthetisch per WebAudio erzeugt (`src/ui/sound.ts`) | MIT |
+| Schrift | Systemschriften, keine Font-Dateien | – |
+| Screenshots `docs/screenshots/` | automatisch per Playwright erzeugt | CC0 |
 
-All graphics in this project are either:
-- Self-created SVG graphics
-- Plain CSS/Tailwind styling
-- Emoji characters from the system font
+Es werden **keine** Original-Artworks, Logos, Markennamen als Projektname oder Regeltexte des Verlags verwendet. „Cathedral“ ist eine Marke des jeweiligen Rechteinhabers; der Name dient nur als Hinweis auf das Vorbild.
 
-### Fonts
-
-- System fonts (no external font files)
-
-### Icons
-
-- Emoji icons (⚪, ⚫, ⌂, 🤖, ↻, ⇄)
-- Original SVG path created for favicon
-
-### Licensing
-
-No original artwork, logos, or copyrighted material from the Cathedral board game (Mattel/Gigamic) is used.
-This is a fan project and is not affiliated with the original publisher.
-
----
-
-## Third-Party Dependencies
-
-See `package.json` for the full list of dependencies and their respective licenses.
-All dependencies are open source and permissively licensed.
+Abhängigkeiten (React, Vite, Tailwind CSS, Vitest, Playwright, ESLint) stehen unter MIT- bzw. Apache-2.0-Lizenz, siehe `package.json`.

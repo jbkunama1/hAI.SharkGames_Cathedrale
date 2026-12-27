@@ -1,0 +1,20 @@
+# Portainer-Stack: nutzt das fertige Image von GHCR (kein Build-Context nötig).
+# Umgebungsvariable in Portainer: PORT (Host-Port, Standard 8080).
+services:
+  hai-sharkgames-cathedrale:
+    image: ghcr.io/jbkunama1/hai.sharkgames_cathedrale:latest
+    ports:
+      - "${PORT:-8080}:8080"
+    restart: unless-stopped
+    networks:
+      - highfishNetwork
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+networks:
+  highfishNetwork:
+    external: true

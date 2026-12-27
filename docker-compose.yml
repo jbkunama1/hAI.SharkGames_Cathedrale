@@ -5,9 +5,7 @@ services:
       dockerfile: docker/Dockerfile
     image: ghcr.io/jbkunama1/hai.sharkgames_cathedrale:latest
     ports:
-      - "8080:8080"
-    environment:
-      - NODE_ENV=production
+      - "${PORT:-8080}:8080"
     restart: unless-stopped
     networks:
       - highfishNetwork
@@ -17,9 +15,6 @@ services:
       timeout: 3s
       start_period: 5s
       retries: 3
-
-  # Optional: Portainer-friendly stack variant
-  # This uses a pre-built image from GHCR instead of building from context
 
 networks:
   highfishNetwork:

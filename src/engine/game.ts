@@ -1,358 +1,282 @@
-import { GameState, Player, Action, BoardState, GamePhase } from './types';
-import { createEmptyBoard, transformShape, getAbsoluteCoordinates } from './board';
-import { createPlayerPieces, CATHEDRAL_DEFINITION } from './pieces';
+import { Action, BOARD_SIZE, BoardState, Coord, GameState, LogEntry, Player, PlayerPieces } from './types';
+import { cloneBoard, createEmptyBoard, rotateShape, uniqueOrientations } from './board';
+import { CATHEDRAL_SHAPE, createPlayerPieces } from './pieces';
 
-export function createInitialState(seed: string = 'default-seed'): GameState {
+export const CATHEDRAL_ID = 'cathedral';
+
+export function opponent(p: Player): Player {
+  return p === 'light' ? 'dark' : 'light';
+}
+
+export function createInitialState(seed = 'default-seed'): GameState {
   return {
     board: createEmptyBoard(),
     currentTurn: 'light',
     phase: 'INIT_CATHEDRAL',
-    lightPieces: createPlayerPieces(),
-    darkPieces: createPlayerPieces(),
+    lightPieces: createPlayerPieces('light'),
+    darkPieces: createPlayerPieces('dark'),
     cathedralPlaced: false,
-    cathedralPosition: null,
+    cathedralRemoved: false,
+    movesMade: { light: 0, dark: 0 },
     winner: null,
     history: [],
+    log: [],
     seed,
   };
 }
 
-export function getLegalActions(state: GameState, player: Player): Action[] {
-  if (state.phase === 'GAME_OVER') return [];
-  if (state.currentTurn !== player) return [];
-
-  const actions: Action[] = [];
-
-  if (state.phase === 'INIT_CATHEDRAL') {
-    // Light player must place Cathedral
-    if (player !== 'light') return [];
-    const shape = CATHEDRAL_DEFINITION.shape;
-    const rotations: (0 | 90 | 180 | 270)[] = [0, 90, 180, 270];
-    const flips = [false, true];
-
-    for (let y = 0; y < 10; y++) {
-      for (let x = 0; x < 10; x++) {
-        for (const rot of rotations) {
-          for (const flip of flips) {
-            const transformed = transformShape(shape, rot, flip);
-            if (canPlace(state.board, transformed, x, y, player, 'INIT_CATHEDRAL')) {
-              actions.push({
-                type: 'PLACE_PIECE',
-                player,
-                pieceId: 'cathedral',
-                x,
-                y,
-                rotation: rot,
-                flip,
-              });
-            }
-          }
-        }
-      }
-    }
-    return actions;
-  }
-
-  // PLAYING phase
-  const pieces = player === 'light' ? state.lightPieces : state.darkPieces;
-  const unplacedPieces = Object.values(pieces).filter(p => !p.placed);
-
-  const rotations: (0 | 90 | 180 | 270)[] = [0, 90, 180, 270];
-  const flips = [false, true];
-
-  for (const piece of unplacedPieces) {
-    for (let y = 0; y < 10; y++) {
-      for (let x = 0; x < 10; x++) {
-        for (const rot of rotations) {
-          for (const flip of flips) {
-            const transformed = transformShape(piece.shape, rot, flip);
-            if (canPlace(state.board, transformed, x, y, player, 'PLAYING')) {
-              actions.push({
-                type: 'PLACE_PIECE',
-                player,
-                pieceId: piece.id,
-                x,
-                y,
-                rotation: rot,
-                flip,
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-
-  return actions;
+export function piecesOf(state: GameState, p: Player): PlayerPieces {
+  return p === 'light' ? state.lightPieces : state.darkPieces;
 }
 
-function canPlace(
-  board: BoardState,
-  shape: [number, number][],
-  startX: number,
-  startY: number,
-  player: Player,
-  phase: GamePhase
-): boolean {
-  const absCoords = getAbsoluteCoordinates(shape, startX, startY);
+/** Form, die der Spieler in dieser Phase für pieceId setzen würde (oder null). */
+export function shapeFor(state: GameState, player: Player, pieceId: string): Coord[] | null {
+  if (state.phase === 'INIT_CATHEDRAL') return pieceId === CATHEDRAL_ID && player === 'light' ? CATHEDRAL_SHAPE : null;
+  const piece = piecesOf(state, player)[pieceId];
+  return piece && !piece.placed ? piece.shape : null;
+}
 
-  for (const [x, y] of absCoords) {
-    if (x < 0 || x >= 10 || y < 0 || y >= 10) return false;
-    const cell = board[y][x];
-    // Cannot place on existing pieces or already claimed territory of opponent or same player
+/** Passt die (bereits gedrehte) Form an Position x,y? Eigenes Gebiet ist bebaubar, fremdes nicht. */
+export function canPlaceShape(board: BoardState, shape: Coord[], x: number, y: number, builder: Player | 'neutral'): boolean {
+  for (const [dx, dy] of shape) {
+    const cx = x + dx;
+    const cy = y + dy;
+    if (cx < 0 || cy < 0 || cx >= BOARD_SIZE || cy >= BOARD_SIZE) return false;
+    const cell = board[cy][cx];
     if (cell.owner !== null) return false;
-    if (cell.territoryOwner !== null) return false; // cannot build in territory
+    if (cell.territoryOwner !== null && cell.territoryOwner !== builder) return false;
   }
-
   return true;
 }
 
+function candidates(state: GameState, player: Player): { pieceId: string; shape: Coord[] }[] {
+  if (state.phase === 'GAME_OVER') return [];
+  if (state.phase === 'INIT_CATHEDRAL') return player === 'light' ? [{ pieceId: CATHEDRAL_ID, shape: CATHEDRAL_SHAPE }] : [];
+  // Gleiche Gebäudetypen nur einmal prüfen (z. B. zwei Tavernen).
+  const seen = new Set<string>();
+  const out: { pieceId: string; shape: Coord[] }[] = [];
+  for (const p of Object.values(piecesOf(state, player))) {
+    if (p.placed || seen.has(p.kind)) continue;
+    seen.add(p.kind);
+    out.push({ pieceId: p.id, shape: p.shape });
+  }
+  return out;
+}
+
+function builderOf(state: GameState, player: Player): Player | 'neutral' {
+  return state.phase === 'INIT_CATHEDRAL' ? 'neutral' : player;
+}
+
+/** Alle legalen Züge des Spielers, der am Zug ist (ohne symmetrische Duplikate). */
+export function getLegalActions(state: GameState, player: Player): Action[] {
+  if (state.currentTurn !== player) return [];
+  const actions: Action[] = [];
+  const builder = builderOf(state, player);
+  for (const { pieceId, shape } of candidates(state, player)) {
+    for (const o of uniqueOrientations(shape)) {
+      for (let y = 0; y < BOARD_SIZE; y++) {
+        for (let x = 0; x < BOARD_SIZE; x++) {
+          if (canPlaceShape(state.board, o.shape, x, y, builder)) {
+            actions.push({ type: 'PLACE_PIECE', player, pieceId, x, y, rotation: o.rotation });
+          }
+        }
+      }
+    }
+  }
+  return actions;
+}
+
+/** Hat der Spieler (unabhängig davon, wer am Zug ist) noch einen legalen Zug? */
+export function hasAnyLegalAction(state: GameState, player: Player): boolean {
+  const builder = builderOf(state, player);
+  for (const { shape } of candidates(state, player)) {
+    for (const o of uniqueOrientations(shape)) {
+      for (let y = 0; y < BOARD_SIZE; y++) {
+        for (let x = 0; x < BOARD_SIZE; x++) {
+          if (canPlaceShape(state.board, o.shape, x, y, builder)) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+export function isLegalAction(state: GameState, action: Action): boolean {
+  if (action.type !== 'PLACE_PIECE' || state.phase === 'GAME_OVER') return false;
+  if (action.player !== state.currentTurn) return false;
+  if (![0, 90, 180, 270].includes(action.rotation)) return false;
+  const shape = shapeFor(state, action.player, action.pieceId);
+  if (!shape) return false;
+  return canPlaceShape(state.board, rotateShape(shape, action.rotation), action.x, action.y, builderOf(state, action.player));
+}
+
+const NEIGHBORS_8: Coord[] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+interface Region {
+  cells: Coord[];
+  foreign: Set<string>;
+  key: string;
+}
+
+/** Bereiche, die durch Gebäude von `player` (und die Stadtmauer) getrennt sind. Diagonale Lücken verbinden. */
+function regions(board: BoardState, player: Player): Region[] {
+  const seen: boolean[][] = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(false));
+  const out: Region[] = [];
+  for (let sy = 0; sy < BOARD_SIZE; sy++) {
+    for (let sx = 0; sx < BOARD_SIZE; sx++) {
+      if (seen[sy][sx] || board[sy][sx].owner === player) continue;
+      const cells: Coord[] = [];
+      const foreign = new Set<string>();
+      const stack: Coord[] = [[sx, sy]];
+      seen[sy][sx] = true;
+      while (stack.length) {
+        const [cx, cy] = stack.pop()!;
+        cells.push([cx, cy]);
+        const cell = board[cy][cx];
+        if (cell.owner !== null && cell.pieceId) foreign.add(cell.pieceId);
+        for (const [dx, dy] of NEIGHBORS_8) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= BOARD_SIZE || ny >= BOARD_SIZE || seen[ny][nx]) continue;
+          if (board[ny][nx].owner === player) continue;
+          seen[ny][nx] = true;
+          stack.push([nx, ny]);
+        }
+      }
+      const key = cells.map(([x, y]) => y * BOARD_SIZE + x).sort((a, b) => a - b).join(',');
+      out.push({ cells, foreign, key });
+    }
+  }
+  return out;
+}
+
+/**
+ * Nach einem Zug von `player`: Jeder durch diesen Zug neu abgetrennte Bereich mit höchstens einem
+ * fremden Gebäude (Gegner oder Kathedrale) wird sein Gebiet; dieses eine Gebäude wird entfernt.
+ * Bereiche, die schon vor dem Zug genauso abgetrennt waren, zählen nicht (z. B. nach dem Erstzug).
+ */
+function processEnclosures(
+  before: BoardState,
+  board: BoardState,
+  player: Player,
+  opp: PlayerPieces,
+): { captured: string[]; claimed: number; cathedralRemoved: boolean } {
+  const existing = new Set(regions(before, player).map(r => r.key));
+  const captured: string[] = [];
+  let claimed = 0;
+  let cathedralRemoved = false;
+  for (const region of regions(board, player)) {
+    if (existing.has(region.key) || region.foreign.size > 1) continue;
+    const victim = region.foreign.size === 1 ? [...region.foreign][0] : null;
+    for (const [cx, cy] of region.cells) {
+      const cell = board[cy][cx];
+      if (cell.territoryOwner !== player) claimed++;
+      cell.owner = null;
+      cell.pieceId = null;
+      cell.territoryOwner = player;
+    }
+    if (victim === CATHEDRAL_ID) {
+      cathedralRemoved = true;
+      captured.push(CATHEDRAL_ID);
+    } else if (victim && opp[victim]) {
+      opp[victim] = { ...opp[victim], placed: false };
+      captured.push(opp[victim].kind);
+    }
+  }
+  return { captured, claimed, cathedralRemoved };
+}
+
+/** Reiner Reducer: liefert bei illegalen Aktionen den unveränderten Zustand zurück. */
 export function reduce(state: GameState, action: Action): GameState {
-  if (state.phase === 'GAME_OVER') return state;
-  if (action.player !== state.currentTurn) return state;
+  if (!isLegalAction(state, action)) return state;
+  const board = cloneBoard(state.board);
+  const player = action.player;
+  const shape = rotateShape(shapeFor(state, player, action.pieceId)!, action.rotation);
+  const lightPieces = { ...state.lightPieces };
+  const darkPieces = { ...state.darkPieces };
+  const own = player === 'light' ? lightPieces : darkPieces;
+  const opp = player === 'light' ? darkPieces : lightPieces;
+  const isCathedral = state.phase === 'INIT_CATHEDRAL';
 
-  const newBoard: BoardState = state.board.map(row => row.map(cell => ({ ...cell })));
-  const lightPieces = JSON.parse(JSON.stringify(state.lightPieces));
-  const darkPieces = JSON.parse(JSON.stringify(state.darkPieces));
-  let cathedralPlaced = state.cathedralPlaced;
-  let cathedralPosition = state.cathedralPosition ? { ...state.cathedralPosition } : null;
-
-  if (state.phase === 'INIT_CATHEDRAL') {
-    if (action.pieceId !== 'cathedral') return state;
-    const shape = CATHEDRAL_DEFINITION.shape;
-    const transformed = transformShape(shape, action.rotation, action.flip);
-    const absCoords = getAbsoluteCoordinates(transformed, action.x, action.y);
-
-    if (!canPlace(newBoard, transformed, action.x, action.y, action.player, state.phase)) {
-      return state;
-    }
-
-    absCoords.forEach(([x, y]) => {
-      newBoard[y][x] = {
-        owner: 'neutral',
-        territoryOwner: null,
-        pieceId: 'cathedral',
-      };
-    });
-    cathedralPlaced = true;
-    cathedralPosition = { x: action.x, y: action.y };
-
-    const nextTurn: Player = 'dark';
-    const nextState: GameState = {
-      ...state,
-      board: newBoard,
-      currentTurn: nextTurn,
-      phase: 'PLAYING',
-      lightPieces,
-      darkPieces,
-      cathedralPlaced,
-      cathedralPosition,
-      history: [...state.history, action],
-    };
-
-    if (getLegalActions(nextState, nextTurn).length === 0) {
-      nextState.phase = 'GAME_OVER';
-      nextState.winner = evaluateWinner(nextState);
-    }
-    return nextState;
-  }
-
-  // PLAYING phase
-  const pieces = action.player === 'light' ? lightPieces : darkPieces;
-  const piece = pieces[action.pieceId];
-  if (!piece || piece.placed) return state;
-
-  const transformed = transformShape(piece.shape, action.rotation, action.flip);
-  if (!canPlace(newBoard, transformed, action.x, action.y, action.player, state.phase)) {
-    return state;
-  }
-
-  const absCoords = getAbsoluteCoordinates(transformed, action.x, action.y);
-  absCoords.forEach(([x, y]) => {
-    newBoard[y][x] = {
-      owner: action.player,
+  for (const [dx, dy] of shape) {
+    board[action.y + dy][action.x + dx] = {
+      owner: isCathedral ? 'neutral' : player,
       territoryOwner: null,
       pieceId: action.pieceId,
     };
-  });
-  piece.placed = true;
+  }
 
-  // Process enclosures / captures
-  processEnclosures(newBoard, action.player, lightPieces, darkPieces);
+  const movesMade = { ...state.movesMade };
+  let captured: string[] = [];
+  let claimed = 0;
+  let cathedralRemoved = state.cathedralRemoved;
 
-  const nextTurn: Player = action.player === 'light' ? 'dark' : 'light';
-  const nextState: GameState = {
+  if (!isCathedral) {
+    own[action.pieceId] = { ...own[action.pieceId], placed: true };
+    // Mit dem jeweils ersten eigenen Zug darf kein Gebiet beansprucht werden.
+    if (movesMade[player] > 0) {
+      const r = processEnclosures(state.board, board, player, opp);
+      captured = r.captured;
+      claimed = r.claimed;
+      cathedralRemoved = cathedralRemoved || r.cathedralRemoved;
+    }
+    movesMade[player]++;
+  }
+
+  const next: GameState = {
     ...state,
-    board: newBoard,
-    currentTurn: nextTurn,
-    phase: 'PLAYING',
+    board,
     lightPieces,
     darkPieces,
-    cathedralPlaced,
-    cathedralPosition,
+    phase: 'PLAYING',
+    cathedralPlaced: true,
+    cathedralRemoved,
+    movesMade,
     history: [...state.history, action],
   };
 
-  // Check if game is over (neither player has legal actions)
-  const lightActions = getLegalActions(nextState, 'light');
-  const darkActions = getLegalActions(nextState, 'dark');
-
-  if (lightActions.length === 0 && darkActions.length === 0) {
-    nextState.phase = 'GAME_OVER';
-    nextState.winner = evaluateWinner(nextState);
+  // Nach der Kathedrale beginnt Dunkel. Kann ein Spieler nicht legen, setzt er aus.
+  const other: Player = isCathedral ? 'dark' : opponent(player);
+  let passed: Player | null = null;
+  if (hasAnyLegalAction(next, other)) {
+    next.currentTurn = other;
+  } else if (!isCathedral && hasAnyLegalAction(next, player)) {
+    next.currentTurn = player;
+    passed = other;
+  } else {
+    next.phase = 'GAME_OVER';
+    next.currentTurn = other;
+    next.winner = evaluateWinner(next);
   }
 
-  return nextState;
+  const entry: LogEntry = {
+    ply: state.history.length + 1,
+    player,
+    pieceId: action.pieceId,
+    kind: isCathedral ? CATHEDRAL_ID : own[action.pieceId].kind,
+    x: action.x,
+    y: action.y,
+    rotation: action.rotation,
+    captured,
+    claimed,
+    passed,
+  };
+  next.log = [...state.log, entry];
+  return next;
 }
 
-function processEnclosures(
-  board: BoardState,
-  player: Player,
-  lightPieces: any,
-  darkPieces: any
-) {
-  // Flood fill from outside board to find reachable empty/unclaimed cells
-  const visited = Array.from({ length: 10 }, () => Array(10).fill(false));
-  const queue: [number, number][] = [];
-
-  // Add all boundary cells that are not owned/blocked
-  for (let x = 0; x < 10; x++) {
-    if (board[0][x].owner === null && board[0][x].territoryOwner === null) {
-      queue.push([x, 0]);
-      visited[0][x] = true;
-    }
-    if (board[9][x].owner === null && board[9][x].territoryOwner === null) {
-      queue.push([x, 9]);
-      visited[9][x] = true;
-    }
-  }
-  for (let y = 0; y < 10; y++) {
-    if (board[y][0].owner === null && board[y][0].territoryOwner === null) {
-      queue.push([0, y]);
-      visited[y][0] = true;
-    }
-    if (board[y][9].owner === null && board[y][9].territoryOwner === null) {
-      queue.push([9, y]);
-      visited[y][9] = true;
-    }
-  }
-
-  while (queue.length > 0) {
-    const [cx, cy] = queue.shift()!;
-    const neighbors = [
-      [cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]
-    ];
-    for (const [nx, ny] of neighbors) {
-      if (nx >= 0 && nx < 10 && ny >= 0 && ny < 10) {
-        if (!visited[ny][nx]) {
-          const cell = board[ny][nx];
-          if (cell.owner === null && cell.territoryOwner === null) {
-            visited[ny][nx] = true;
-            queue.push([nx, ny]);
-          }
-        }
-      }
-    }
-  }
-
-  // Any unvisited cell that is null (or piece/territory not part of wall) could be part of an enclosed region.
-  const componentVisited = Array.from({ length: 10 }, () => Array(10).fill(false));
-
-  for (let y = 0; y < 10; y++) {
-    for (let x = 0; x < 10; x++) {
-      if (!visited[y][x] && !componentVisited[y][x]) {
-        // Found start of an enclosed region / component
-        const component: [number, number][] = [];
-        const compQueue: [number, number][] = [[x, y]];
-        componentVisited[y][x] = true;
-
-        while (compQueue.length > 0) {
-          const [ccx, ccy] = compQueue.shift()!;
-          component.push([ccx, ccy]);
-
-          const neighbors = [
-            [ccx + 1, ccy], [ccx - 1, ccy], [ccx, ccy + 1], [ccx, ccy - 1]
-          ];
-          for (const [nx, ny] of neighbors) {
-            if (nx >= 0 && nx < 10 && ny >= 0 && ny < 10) {
-              if (!visited[ny][nx] && !componentVisited[ny][nx]) {
-                componentVisited[ny][nx] = true;
-                compQueue.push([nx, ny]);
-              }
-            }
-          }
-        }
-
-        // Analyze component: does it touch the outer boundary? If any cell is on border, it's not enclosed.
-        const touchesBorder = component.some(([bx, by]) => bx === 0 || bx === 9 || by === 0 || by === 9);
-        if (!touchesBorder) {
-          // Check pieces inside component
-          const enclosedPieces = new Set<string>();
-          let opponentOrNeutralCount = 0;
-          let hasOwnPieces = false;
-
-          for (const [bx, by] of component) {
-            const cell = board[by][bx];
-            if (cell.owner !== null && cell.owner !== 'neutral') {
-              if (cell.owner === player) {
-                hasOwnPieces = true;
-              } else {
-                if (cell.pieceId) {
-                  enclosedPieces.add(cell.pieceId);
-                }
-              }
-            } else if (cell.owner === 'neutral') {
-              enclosedPieces.add('cathedral');
-            }
-          }
-
-          const totalCapturedPieces = enclosedPieces.size;
-          // Valid enclosure rule: contains at most one opponent building or the Cathedral
-          if (totalCapturedPieces <= 1 && !hasOwnPieces) {
-            // Claim component for player
-            for (const [bx, by] of component) {
-              const cell = board[by][bx];
-              cell.territoryOwner = player;
-              if (cell.owner !== null) {
-                // Remove captured piece
-                if (cell.owner === 'neutral') {
-                  // Cathedral removed permanently
-                } else if (cell.owner !== player && cell.pieceId) {
-                  // Return opponent piece to supply
-                  if (cell.owner === 'light') {
-                    if (lightPieces[cell.pieceId]) lightPieces[cell.pieceId].placed = false;
-                  } else {
-                    if (darkPieces[cell.pieceId]) darkPieces[cell.pieceId].placed = false;
-                  }
-                }
-                cell.owner = null;
-                cell.pieceId = null;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
+/** Restliche (nicht gesetzte) Felder pro Spieler – weniger ist besser. */
 export function getScores(state: GameState): { light: number; dark: number } {
-  let lightScore = 0;
-  let darkScore = 0;
+  const sum = (pieces: PlayerPieces) =>
+    Object.values(pieces).reduce((acc, p) => acc + (p.placed ? 0 : p.shape.length), 0);
+  return { light: sum(state.lightPieces), dark: sum(state.darkPieces) };
+}
 
-  Object.values(state.lightPieces).forEach((p: any) => {
-    if (!p.placed) {
-      lightScore += p.shape.length;
-    }
-  });
-
-  Object.values(state.darkPieces).forEach((p: any) => {
-    if (!p.placed) {
-      darkScore += p.shape.length;
-    }
-  });
-
-  return { light: lightScore, dark: darkScore };
+/** Gebietsfelder pro Spieler. */
+export function getTerritory(state: GameState): { light: number; dark: number } {
+  const t = { light: 0, dark: 0 };
+  for (const row of state.board) for (const c of row) if (c.territoryOwner) t[c.territoryOwner]++;
+  return t;
 }
 
 export function isGameOver(state: GameState): boolean {
@@ -360,8 +284,8 @@ export function isGameOver(state: GameState): boolean {
 }
 
 function evaluateWinner(state: GameState): Player | 'draw' {
-  const scores = getScores(state);
-  if (scores.light < scores.dark) return 'light';
-  if (scores.dark < scores.light) return 'dark';
+  const s = getScores(state);
+  if (s.light < s.dark) return 'light';
+  if (s.dark < s.light) return 'dark';
   return 'draw';
 }
