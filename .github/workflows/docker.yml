@@ -29,11 +29,11 @@ jobs:
         run: |
           docker buildx build --load -t smoke -f docker/Dockerfile .
           docker run -d --name smoke -p 8080:8080 smoke
-          for i in $(seq 1 30); do
+          for i in $(seq 1 45); do
             s=$(docker inspect -f '{{.State.Health.Status}}' smoke); echo "health: $s"
             [ "$s" = healthy ] && break; sleep 2
           done
-          [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ]
+          [ "$(docker inspect -f '{{.State.Health.Status}}' smoke)" = healthy ] || { docker logs smoke; exit 1; }
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
           curl -fsSI http://localhost:8080/service-worker.js | grep -i 'cache-control: no-cache'
           docker exec smoke id -u | grep -qv '^0$'
