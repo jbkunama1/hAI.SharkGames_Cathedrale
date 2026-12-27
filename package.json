@@ -1,9 +1,9 @@
 {
-  "name": "hai-sharkgames-catredrale",
+  "name": "hai-sharkgames-cathedrale",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "main": "electron/main.js",
+  "main": "src-electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
@@ -14,10 +14,10 @@
   },
   "build": {
     "productName": "hAI.SharkGames_Cathedrale",
-    "appId": "hai-sharkgames-catredrale",
+    "appId": "hai-sharkgames-cathedrale",
     "files": [
       "dist/**/*",
-      "electron/**"
+      "src-electron/**"
     ],
     "directories": {
       "output": "dist-electron"
